@@ -25,7 +25,7 @@ public class Momentum implements ModInitializer {
     State s=state(p); if(s.cooldown>0)s.cooldown--; if(s.guard>0)s.guard--; if(s.combo>0)s.combo--; else s.hits=0;
     if(s.stamina<100 && p.age%3==0)s.stamina++;
     if(s.slam>0){s.slam--; if(p.isOnGround()){s.slam=0; shock(p);} }
-    if(p.age%20==0) sync(p,s);
+    if(p.age%5==0) sync(p,s);
    }
   });
   net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h,server)->states.remove(h.player.getUuid()));
@@ -36,6 +36,7 @@ public class Momentum implements ModInitializer {
    if(world.isClient || !(player instanceof ServerPlayerEntity p) || !(target instanceof LivingEntity t))return ActionResult.PASS;
    State s=state(p); ItemStack stack=p.getMainHandStack();
    if(stack.getItem() instanceof SwordItem || stack.getItem() instanceof AxeItem || stack.getItem() instanceof TridentItem){
+    if(p.getAttackCooldownProgress(0.5f)<0.8f)return ActionResult.PASS;
     s.hits++; s.combo=35;
     fx(p.getServerWorld(),t.getPos().add(0,t.getHeight()*0.6,0),false);
     if(s.hits>=3){s.hits=0; t.takeKnockback(0.45,p.getX()-t.getX(),p.getZ()-t.getZ()); fx(p.getServerWorld(),t.getPos().add(0,0.7,0),true);}
@@ -52,7 +53,7 @@ public class Momentum implements ModInitializer {
   });
  }
  static void sync(ServerPlayerEntity p,State s){
-  var b=net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create(); b.writeVarInt(s.stamina);
+  var b=net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create(); b.writeVarInt(s.stamina); b.writeVarInt(s.hits); b.writeVarInt(s.cooldown);
   ServerPlayNetworking.send(p,new Identifier("comomentum","stamina"),b);
  }
  static void action(ServerPlayerEntity p,int a){
