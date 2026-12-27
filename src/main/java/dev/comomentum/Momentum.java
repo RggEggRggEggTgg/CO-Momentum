@@ -21,6 +21,23 @@ public class Momentum implements ModInitializer {
  private static State state(PlayerEntity p){ return states.computeIfAbsent(p.getUuid(), k->new State()); }
  public void onInitialize(){
   ServerTickEvents.END_SERVER_TICK.register(server -> {
+   if(server.getTicks()%20==0){
+    for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
+     if(p.isSpectator()||!p.isAlive())continue;
+     ServerWorld w=p.getServerWorld();
+     for(net.minecraft.entity.mob.HostileEntity mob:w.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,p.getBoundingBox().expand(12),m->m.getTarget()==p && m.isAlive())){
+      if(mob instanceof net.minecraft.entity.mob.ZombieEntity && mob.isOnGround() && mob.squaredDistanceTo(p)>4 && mob.squaredDistanceTo(p)<16 && mob.canSee(p)){
+       Vec3d v=p.getPos().subtract(mob.getPos());v=new Vec3d(v.x,0,v.z).normalize();
+       mob.addVelocity(v.x*.22,.16,v.z*.22);
+       w.spawnParticles(ParticleTypes.CLOUD,mob.getX(),mob.getY()+.1,mob.getZ(),4,.2,.05,.2,.01);
+      }
+      if(mob instanceof net.minecraft.entity.mob.SpiderEntity && mob.isOnGround() && mob.squaredDistanceTo(p)<25 && mob.squaredDistanceTo(p)>6 && mob.canSee(p)){
+       Vec3d v=p.getPos().subtract(mob.getPos());v=new Vec3d(v.x,0,v.z).normalize();
+       mob.addVelocity(v.x*.28,.25,v.z*.28);
+      }
+     }
+    }
+   }
    for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
     State s=state(p); if(s.cooldown>0)s.cooldown--; if(s.guard>0)s.guard--; if(s.combo>0)s.combo--; else s.hits=0;
     if(s.stamina<100 && p.age%3==0)s.stamina++;
