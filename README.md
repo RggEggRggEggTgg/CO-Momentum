@@ -1,7 +1,7 @@
-# CO-Momentum
-Fabric 1.20.1 combat prototype. Requires Fabric API and Java 17.
-No new items, blocks or mobs. Install on both server and client.
-Controls in Options > Controls > CO-Momentum: R dodge, G dash, C airborne slam, V timed guard. All rebindable.
-Three melee hits trigger a finisher. Guard briefly blocks a living attack and pushes the attacker back. Slam damages nearby living entities on landing. Actions consume regenerating stamina. Effects use vanilla particles and sounds.
-Build: GitHub Actions > Build CO-Momentum > Run workflow. Download the artifact and use the remapped jar (not sources). 
-Prototype limitations: no custom animations, HUD, mobile touch overlay, configurable effects or advanced mob AI yet. Test in a backup world.
+# CO-Momentum 1.1 — Fabric 1.20.1
+Requires Fabric API, Java 17. Install on client and server. No new items, blocks or mobs.
+Controls: Options > Controls > CO-Momentum. R dodge, G dash, C airborne slam, V timed guard. Rebind freely.
+HUD shows stamina and combo count. Three charged melee hits trigger a finisher. Zombie and spider leap behaviors, particles, synthesized impact/dash/parry sounds, and local third-person ability poses.
+Touch buttons are drawn on the right. They require launcher mouse events with actual screen coordinates; launchers that lock the cursor may require mapping the keys in their touch controls instead.
+Client config: config/comomentum.properties: touchButtons, hud, scale (0.65–1.5). Restart after editing.
+Build via Actions. Test in a backup world. Animation and touch support depend on the launcher; full boss AI and all the original concept's weapon-specific moves are not implemented.
