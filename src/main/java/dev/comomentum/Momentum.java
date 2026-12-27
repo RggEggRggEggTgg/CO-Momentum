@@ -45,7 +45,7 @@ public class Momentum implements ModInitializer {
   net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity,source,amount)->{
    if(entity instanceof ServerPlayerEntity p){State s=state(p);
     if(s.guard>0 && source.getAttacker() instanceof LivingEntity attacker && attacker!=p){
-     s.guard=0; attacker.takeKnockback(0.7,p.getX()-attacker.getX(),p.getZ()-attacker.getZ());
+     s.guard=0; p.getServerWorld().playSound(null,p.getBlockPos(),Sounds.PARRY,SoundCategory.PLAYERS,1,1); attacker.takeKnockback(0.7,p.getX()-attacker.getX(),p.getZ()-attacker.getZ());
      fx(p.getServerWorld(),p.getPos().add(0,1,0),true); return false;
     }
    } return true;
@@ -61,6 +61,7 @@ public class Momentum implements ModInitializer {
   if(s.stamina<cost)return;
   if(a==2 && p.isOnGround())return;
   s.stamina-=cost;s.cooldown=12;
+  if(a==0||a==1)p.getServerWorld().playSound(null,p.getBlockPos(),Sounds.DASH,SoundCategory.PLAYERS,0.8f,1);
   Vec3d look=p.getRotationVec(1); Vec3d dir=new Vec3d(look.x,0,look.z).normalize();
   if(a==0 || a==1){
    double speed=a==0?0.75:1.05;
@@ -77,6 +78,7 @@ public class Momentum implements ModInitializer {
   }
  }
  static void fx(ServerWorld w,Vec3d pos,boolean heavy){
+  w.playSound(null,BlockPos.ofFloored(pos),Sounds.IMPACT,SoundCategory.PLAYERS,0.75f,heavy?0.8f:1.25f);
   w.spawnParticles(ParticleTypes.CRIT,pos.x,pos.y,pos.z,heavy?28:9,0.35,0.3,0.35,0.15);
   w.spawnParticles(ParticleTypes.SWEEP_ATTACK,pos.x,pos.y,pos.z,heavy?3:1,0.25,0.15,0.25,0);
   if(heavy) for(int i=0;i<24;i++){double a=i*Math.PI/12;w.spawnParticles(ParticleTypes.CLOUD,pos.x+Math.cos(a)*1.2,pos.y,pos.z+Math.sin(a)*1.2,1,0,0,0,0.02);}
