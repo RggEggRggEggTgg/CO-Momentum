@@ -11,6 +11,8 @@ jobs:
      with:
       distribution: temurin
       java-version: '17'
+   - name: Generate original sound effects
+     run: python3 tools/generate_sounds.py
    - uses: gradle/actions/setup-gradle@v4
      with:
       gradle-version: '8.6'
@@ -18,4 +20,6 @@ jobs:
    - uses: actions/upload-artifact@v4
      with:
       name: CO-Momentum-Fabric-1.20.1
-      path: build/libs/*.jar
+      path: |
+       build/libs/*.jar
+       !build/libs/*-sources.jar
